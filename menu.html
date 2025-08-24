@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Punto G - Menú</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <style>
+    /* Clase activa para el botón seleccionado */
+    .btn-active {
+      background: #ef4444; /* rojo */
+      color: white;
+      border-radius: 8px;
+    }
+  </style>
+</head>
+<body>
+<div id="app">
+  <main class="section">
+    <div class="container">
+      <h1>Menú</h1>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;margin:12px 0" id="filters"></div>
+      <div class="grid products" id="list"></div>
+    </div>
+  </main>
+</div>
+
+<script type="module">
+  import { renderHeader, renderFooter, productCard, UI } from './js/ui.js';
+  import { Cart } from './js/cart.js';
+  import { PRODUCTS, CATEGORIES } from './js/data.js';
+  import { el, on } from './js/util.js';
+
+  // Render header/footer + contador del carrito
+  renderHeader('menu');
+  renderFooter();
+  UI.renderCartCount();
+
+  // --- Función Toast ---
+  function btnToast(msg){
+    const elToast = document.createElement('div');
+    elToast.textContent = msg;
+    elToast.style.position = 'fixed';
+    elToast.style.bottom = '20px';
+    elToast.style.right = '20px';
+    elToast.style.background = 'white';
+    elToast.style.border = '1px solid #e5e7eb';
+    elToast.style.borderRadius = '12px';
+    elToast.style.padding = '10px 14px';
+    elToast.style.boxShadow = 'var(--shadow)';
+    document.body.appendChild(elToast);
+    setTimeout(()=> elToast.remove(), 1200);
+  }
+
+  // --- Filtros de categoría ---
+  const filters = el('#filters');
+  filters.innerHTML = `
+    <button class="btn btn-ghost btn-active" data-filter="all">Todos</button>
+    ${CATEGORIES.map(c => `
+      <button class="btn btn-ghost" data-filter="${c.id}">${c.name}</button>
+    `).join('')}
+  `;
+
+  const list = el('#list');
+  const render = (items) => { list.innerHTML = items.map(productCard).join(''); };
+  render(PRODUCTS);
+
+  // Evento de filtros
+  on('click','[data-filter]',(e,btn)=>{
+    // Quitar highlight a todos
+    document.querySelectorAll('[data-filter]').forEach(b => b.classList.remove('btn-active'));
+    // Activar solo el botón clicado
+    btn.classList.add('btn-active');
+
+    const f = btn.getAttribute('data-filter');
+    const items = f === 'all' ? PRODUCTS : PRODUCTS.filter(p => p.category === f);
+    render(items);
+  });
+
+  // --- Agregar al carrito ---
+  document.addEventListener('add-to-cart', (e) => {
+    const id = e.detail.id;
+    const p = PRODUCTS.find(x => x.id === id);
+    if(p){
+      Cart.add(p,1);
+      UI.renderCartCount();
+      btnToast(`${p.name} agregado`);
+    }
+  });
+</script>
+</body>
+</html>

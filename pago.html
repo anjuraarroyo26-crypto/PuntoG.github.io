@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pagar pedido</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <style>
+    body { font-family: sans-serif; margin: 0; padding: 0; }
+    .container { padding: 20px; }
+    .card { background: #fff; padding: 16px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); margin-bottom: 20px; }
+    .productos li { margin: 6px 0; }
+    .qr { max-width: 180px; margin: 10px; }
+    .boton-fijo {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #22c55e;
+      color: white;
+      padding: 14px 24px;
+      font-size: 18px;
+      border: none;
+      border-radius: 50px;
+      cursor: pointer;
+      animation: bounce 1.2s infinite;
+    }
+    @keyframes bounce {
+      0%, 100% { transform: translate(-50%, 0); }
+      50% { transform: translate(-50%, -10px); }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Confirmar Pago</h1>
+
+    <div id="resumen" class="card"></div>
+
+    <div class="card">
+      <h2>Métodos de pago</h2>
+      <p>Escanea uno de estos códigos QR para pagar:</p>
+      <div style="display:flex;gap:20px;flex-wrap:wrap">
+        <div>
+          <p>Nequi</p>
+          <img class="qr" src="img/qr-nequi.jpeg" alt="QR Nequi">
+        </div>
+        <div>
+          <p>Daviplata</p>
+          <img class="qr" src="img/qr-daviplata.jpeg" alt="QR Daviplata">
+        </div>
+        <div>
+          <p>Bancolombia</p>
+          <img class="qr" src="img/qr-bancolombia.jpeg" alt="QR Bancolombia">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <button id="btnWhatsapp" class="boton-fijo">✅ Pago realizado</button>
+
+  <script>
+    const pedido = JSON.parse(localStorage.getItem('pedido')) || null;
+    const resumen = document.getElementById('resumen');
+
+    if(pedido){
+      let html = `
+        <h2>Resumen del pedido</h2>
+        <p><strong>Cliente:</strong> ${pedido.cliente.nombre}</p>
+        <p><strong>Teléfono:</strong> ${pedido.cliente.telefono}</p>
+        <p><strong>Dirección:</strong> ${pedido.cliente.direccion}</p>
+        <p><strong>Método de pago:</strong> ${pedido.cliente.pago}</p>
+        <h3>Productos:</h3>
+        <ul class="productos">
+          ${pedido.productos.map(p => `<li>${p.cantidad}x ${p.nombre} - $${p.precio * p.cantidad}</li>`).join("")}
+        </ul>
+        <p><strong>Total:</strong> $${pedido.total}</p>
+      `;
+      resumen.innerHTML = html;
+    } else {
+      resumen.innerHTML = "<p>No hay pedido cargado.</p>";
+    }
+
+    document.getElementById('btnWhatsapp').addEventListener('click', ()=>{
+      if(!pedido) return alert("No hay pedido para enviar");
+
+      const numero = "573226389502"; // <-- PON AQUÍ TU NÚMERO CON CÓDIGO DE PAÍS
+      const texto = `Hola, adjunto comprobante del pago.\n\n` +
+        `👤 Nombre: ${pedido.cliente.nombre}\n` +
+        `📞 Teléfono: ${pedido.cliente.telefono}\n` +
+        `🏠 Dirección: ${pedido.cliente.direccion}\n` +
+        `💳 Método de pago: ${pedido.cliente.pago}\n\n` +
+        `🛒 Pedido:\n${pedido.productos.map(p => `${p.cantidad}x ${p.nombre}`).join("\n")}\n\n` +
+        `💰 Total: $${pedido.total}`;
+
+      const url = `https://wa.me/${numero}?text=${encodeURIComponent(texto)}`;
+      window.location.href = url;
+    });
+  </script>
+</body>
+</html>

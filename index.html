@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Punto G - Inicio</title>
+  <link rel="stylesheet" href="css/styles.css">
+
+  <!-- Variables de colores globales -->
+  <style>
+    :root {
+      --bg: #f2f3f7;
+      --text: #111827;
+      --primary: #ef4444;
+      --primary-700: #b91c1c;
+      --muted: #6b7280;
+      --radius: 16px;
+      --shadow: 0 2px 6px rgba(0,0,0,.08);
+    }
+
+    /* --- Ajustes Responsive --- */
+    @media (max-width: 768px) {
+      .hero.container {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        gap: 16px;
+      }
+
+      .hero .image img {
+        width: 100%;
+        height: auto;
+        border-radius: var(--radius);
+      }
+
+      .cta {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .cta .btn {
+        width: 100%;
+      }
+    }
+
+    /* Navbar hamburguesa */
+    .menu-toggle {
+      display: none;
+      font-size: 24px;
+      cursor: pointer;
+      background: none;
+      border: none;
+      color: var(--text);
+    }
+
+    @media (max-width: 768px) {
+      nav ul {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        background: white;
+        position: fixed;
+        top: 0;
+        right: -100%;
+        height: 100%;
+        width: 250px;
+        padding: 20px;
+        box-shadow: var(--shadow);
+        transition: right 0.3s ease-in-out;
+        z-index: 1000;
+      }
+
+      nav ul.active {
+        right: 0;
+      }
+
+      .menu-toggle {
+        display: block;
+      }
+    }
+
+    /* --- Carrito flotante --- */
+    .cart-float {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--primary);
+      color: white;
+      border-radius: 50%;
+      width: 60px;
+      height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      box-shadow: var(--shadow);
+      cursor: pointer;
+      z-index: 1100;
+    }
+
+    .cart-float span {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      background: white;
+      color: var(--primary);
+      font-size: 12px;
+      border-radius: 50%;
+      padding: 2px 6px;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <!-- Header inyectado por JS -->
+
+    <main>
+      <!-- Hero -->
+      <section class="hero container">
+        <div>
+          <h1 class="title">Sabor intenso, calidad increíble</h1>
+          <p style="color:#c70000">
+            Pide en línea tus favoritos: perros calientes, hamburguesas jugosas y más. 
+            Entrega a domicilio o recogida en tienda.
+          </p>
+          <div class="cta">
+            <a class="btn btn-primary" href="menu.html">Ver menú</a>
+            <a class="btn btn-ghost" href="combos.html">Promos</a>
+          </div>
+        </div>
+        <div class="image">
+          <img src="assets/hero.jpg" alt="Comida deliciosa">
+        </div>
+      </section>
+
+      <!-- Sección por qué elegirnos -->
+      <section class="section">
+        <div class="container">
+          <h2>¿Por qué elegirnos?</h2>
+          <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr));margin-top:12px">
+            <div class="card">
+              <div class="card-body">
+                <strong>Ingredientes frescos</strong>
+                <p style="color:#c70000">Preparamos al momento.</p>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-body">
+                <strong>Entrega rápida</strong>
+                <p style="color:#c70000">Tu pedido llega caliente.</p>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-body">
+                <strong>Pagos seguros</strong>
+                <p style="color:#c70000">Múltiples métodos.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+  <script type="module">
+    import { renderHeader, renderFooter } from './js/ui.js';
+    import { renderCartCount } from './js/cart.js';
+    renderHeader('inicio');  
+    renderFooter();
+    renderCartCount();
+
+    // Script para menú hamburguesa
+    document.addEventListener("click", e => {
+      if (e.target.classList.contains("menu-toggle")) {
+        document.querySelector("nav ul").classList.toggle("active");
+      }
+    });
+  </script>
+</body>
+</html>

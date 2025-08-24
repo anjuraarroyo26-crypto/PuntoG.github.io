@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ubicaciones</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <div id="app">
+    <main class="section">
+      <div class="container">
+        <h1>Nuestras tiendas</h1>
+        <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr));margin-top:12px">
+          <div class="card">
+            <div class="card-body">
+              <strong>Pereira Parque industrial</strong>
+              <p>Sector A</p>
+              <p>Manzana 10 casa 25 📍</p>
+              <p>Enfrente de Villares Imperial</p>
+              <small class="badge">08:00–22:00</small>
+            </div>
+          </div>      
+  <script type="module">
+    import { renderHeader, renderFooter } from './js/ui.js';
+    renderHeader('ubicaciones');
+    renderFooter();
+  </script>
+</body>
+</html>

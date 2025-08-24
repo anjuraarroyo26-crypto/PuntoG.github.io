@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tu Carrito</title>
+<link rel="stylesheet" href="css/styles.css">
+<style>
+/* --- Estilos carrito responsivo --- */
+.table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.table th, .table td {
+  padding: 12px;
+  text-align: left;
+  border-bottom: 1px solid #e5e7eb;
+}
+.table img {
+  width: 60px;
+  height: 60px;
+  border-radius: 8px;
+  object-fit: cover;
+}
+.quantity {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.quantity button {
+  padding: 4px 8px;
+}
+.totals {
+  margin-top: 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.btn-primary {
+  background: #dc2626;
+  color: white;
+  padding: 10px 18px;
+  border-radius: 8px;
+  text-decoration: none;
+}
+
+/* --- Versión móvil (tarjetas) --- */
+@media (max-width: 768px) {
+  .table thead {
+    display: none;
+  }
+  .table tr {
+    display: block;
+    margin-bottom: 16px;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    padding: 12px;
+    background: #fff;
+  }
+  .table td {
+    display: block;
+    border: none;
+    padding: 6px 0;
+  }
+  .table td:first-child {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+  }
+  .table td img {
+    width: 70px;
+    height: 70px;
+  }
+  .row-total {
+    font-weight: bold;
+    margin-top: 6px;
+  }
+  .quantity {
+    margin-top: 8px;
+  }
+  .table td:last-child {
+    text-align: right;
+  }
+  .totals {
+    flex-direction: column;
+    gap: 12px;
+    align-items: flex-start;
+  }
+}
+</style>
+</head>
+<body>
+<div id="app">
+<main class="section">
+  <div class="container">
+    <h1>Carrito</h1>
+
+    <div id="empty" class="card" style="display:none">
+      <div class="cardbody">Tu carrito está vacío.</div>
+    </div>
+
+    <div id="cart-wrap" style="overflow:auto">
+      <table class="table" id="table"></table>
+
+      <div class="totals">
+        <div><strong>Subtotal: </strong><span id="subtotal"></span></div>
+        <a class="btn btn-primary" href="checkout.html">Continuar</a>
+      </div>
+    </div>
+  </div>
+</main>
+</div>
+
+<script type="module">
+import { renderHeader, renderFooter, UI } from './js/ui.js';
+import { Cart } from './js/cart.js';
+import { money, on } from './js/util.js';
+
+renderHeader("carrito");
+renderFooter();
+UI.renderCartCount();
+
+const table = document.getElementById('table');
+const subtotalEl = document.getElementById('subtotal');
+const empty = document.getElementById('empty');
+const wrap = document.getElementById('cart-wrap');
+
+function draw(){
+  const items = Cart.get();
+  UI.renderCartCount();
+
+  if(items.length===0){ 
+    empty.style.display='block';
+    wrap.style.display='none'; 
+    return; 
+  }
+
+  empty.style.display='none'; 
+  wrap.style.display='block';
+
+  table.innerHTML = `
+   <thead>
+     <tr><th>Producto</th><th>Precio</th><th>Cantidad</th><th>Total</th><th></th></tr>
+   </thead>
+   <tbody>
+  ${items.map(x=>`
+   <tr data-id="${x.id}">
+     <td>
+       <img src="${x.img}" alt="${x.name}">
+       <div>
+         <div><strong>${x.name}</strong></div>
+         <small style="color:#6b7280">${x.desc||''}</small>
+       </div>
+     </td>
+     <td>${money(x.price)}</td>
+     <td>
+       <div class="quantity">
+         <button data-dec>-</button>
+         <input class="input" style="width:60px;text-align:center" type="number" min="1" value="${x.qty}" data-qty>
+         <button data-inc>+</button>
+       </div>
+     </td>
+     <td class="row-total">${money(x.price*x.qty)}</td>
+     <td><button class="btn" data-remove>Eliminar</button></td>
+   </tr>
+   `).join('')}
+   </tbody>`;
+  
+  subtotalEl.textContent = money(Cart.subtotal());
+}
+draw();
+
+on('click','[data-inc]',(e,btn)=>{
+  const id = btn.closest('tr').dataset.id;
+  const items = Cart.get();
+  const it = items.find(x=>x.id===id);
+  Cart.update(id, it.qty+1); draw();
+});
+on('click','[data-dec]',(e,btn)=>{
+  const id = btn.closest('tr').dataset.id;
+  const items = Cart.get();
+  const it = items.find(x=>x.id===id);
+  Cart.update(id, Math.max(1,it.qty-1)); draw();
+});
+on('change','[data-qty]',(e,input)=>{
+  const id = input.closest('tr').dataset.id;
+  const qty = parseInt(input.value||'1',10);
+  Cart.update(id, qty); draw();
+});
+on('click','[data-remove]',(e,btn)=>{
+  const id = btn.closest('tr').dataset.id;
+  Cart.remove(id); draw();
+});
+</script>
+</body>
+</html>

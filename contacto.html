@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Contacto</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <div id="app">
+    <main class="section">
+      <div class="container">
+        <h1>Contáctanos</h1>
+        <form class="card" style="padding:16px">
+          <div class="form-grid">
+            <input class="input" placeholder="Nombre" required>
+            <input class="input" placeholder="Email" type="email" required>
+            <input class="input" placeholder="Teléfono" required>
+          </div>
+          <div style="margin-top:12px;display:flex;justify-content:flex-end">
+            <button class="btn btn-primary" type="submit">Enviar</button>
+          </div>
+        </form>
+      </div>
+    </main>
+  </div>
+
+  <script type="module">
+    import { renderHeader, renderFooter } from './js/ui.js';
+    renderHeader('contacto');
+    renderFooter();
+  </script>
+</body>
+</html>

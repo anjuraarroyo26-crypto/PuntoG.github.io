@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Checkout - Punto G</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <div id="app">
+    <main class="section">
+      <div class="container">
+        <h1>Checkout</h1>
+        <p style="color:#6b7280;margin:6px 0">Completa tus datos para finalizar el pedido.</p>
+
+        <form id="form" class="card" style="padding:16px;">
+          <div class="form-grid">
+            <div>
+              <label>Nombre completo</label>
+              <input class="input" required name="nombre">
+            </div>
+            <div>
+              <label>Teléfono</label>
+              <input class="input" required name="telefono">
+            </div>
+            <div>
+              <label>Dirección</label>
+              <input class="input" required name="direccion">
+            </div>
+            <div>
+              <label>Ciudad</label>
+              <input class="input" required name="ciudad">
+            </div>
+            <div>
+              <label>Método de pago</label>
+              <select class="input" name="pago">
+                <option>Efectivo</option>
+                <option>Bancolombia</option>
+                <option>Nequi/Daviplata</option>
+              </select>
+            </div>
+          </div>
+
+          <div style="margin-top:16px">
+            <strong>Domicilio:</strong> <span id="domicilio">Calculando...</span>
+          </div>
+
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:16px">
+            <div><strong>Total:</strong> <span id="total"></span></div>
+            <button class="btn btn-primary" type="submit">Finalizar pedido</button>
+          </div>
+        </form>
+      </div>
+    </main>
+  </div>
+
+  <script type="module">
+    import { renderHeader, renderFooter } from './js/ui.js';
+    import { Cart } from './js/cart.js';
+    import { money } from './js/util.js';
+
+    renderHeader();
+    renderFooter();
+
+    // --- CONFIG DE DOMICILIOS ---
+    const tarifas = {
+      cuba: 7000,
+      pereira: 6000,
+      dosquebradas: 8000,
+      centro: 5000,
+      pinares: 9000,
+      default: 6000
+    };
+
+    let costoDomicilio = tarifas.default;
+
+    let subtotal = Cart.subtotal();
+    let total = subtotal + costoDomicilio;
+
+    document.getElementById('domicilio').textContent = money(costoDomicilio);
+    document.getElementById('total').textContent = money(total);
+
+    if (navigator.geolocation) {
+      navigator.geolocation.getCurrentPosition(async (pos) => {
+        try {
+          const lat = pos.coords.latitude;
+          const lon = pos.coords.longitude;
+
+          const res = await fetch(`https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lon}&format=json`);
+          const data = await res.json();
+          const address = (data.address || {});
+          const lugar = (address.suburb || address.city || address.town || "").toLowerCase();
+
+          if (lugar.includes("cuba")) costoDomicilio = tarifas.cuba;
+          else if (lugar.includes("pereira")) costoDomicilio = tarifas.pereira;
+          else if (lugar.includes("dosquebradas")) costoDomicilio = tarifas.dosquebradas;
+          else if (lugar.includes("centro")) costoDomicilio = tarifas.centro;
+          else if (lugar.includes("pinares")) costoDomicilio = tarifas.pinares;
+          else costoDomicilio = tarifas.default;
+
+          total = subtotal + costoDomicilio;
+          document.getElementById('domicilio').textContent = money(costoDomicilio);
+          document.getElementById('total').textContent = money(total);
+        } catch (err) {
+          console.error("Error al obtener ubicación:", err);
+        }
+      });
+    }
+
+    document.getElementById('form').addEventListener('submit', (e)=>{
+      e.preventDefault();
+
+      const formData = Object.fromEntries(new FormData(e.target).entries());
+      const items = Cart.get();
+
+      if (items.length === 0) {
+        alert("Tu carrito está vacío");
+        return;
+      }
+
+      // Normalizar productos
+      const itemsNormalizados = items.map(p => ({
+        id: p.id,
+        nombre: p.nombre || p.name,
+        precio: p.precio || p.price,
+        cantidad: p.cantidad || p.qty || 1
+      }));
+
+      // Pedido completo
+      const pedido = {
+        cliente: formData,
+        productos: [
+          ...itemsNormalizados,
+          { id: "domicilio", nombre: "Domicilio", precio: costoDomicilio, cantidad: 1 }
+        ],
+        subtotal: subtotal,
+        total: subtotal + costoDomicilio
+      };
+
+      localStorage.setItem('pedido', JSON.stringify(pedido));
+      Cart.clear();
+      window.location.href = "pago.html";
+    });
+  </script>
+</body>
+</html>
